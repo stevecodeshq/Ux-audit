@@ -1,0 +1,147 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  WRITER
+  REVIEWER
+}
+
+enum ArticleStatus {
+  DRAFT
+  SUBMITTED
+  REVISION_REQUESTED
+  APPROVED
+  REJECTED
+}
+
+enum AuditRunSource {
+  PREVIEW
+  DRAFT_SAVE
+  SUBMISSION
+  REVIEW
+}
+
+enum ProviderName {
+  ZEROGPT
+}
+
+model User {
+  id           String           @id @default(cuid())
+  email        String           @unique
+  name         String
+  passwordHash String
+  role         Role
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+  articles     Article[]        @relation("ArticleAuthor")
+  reviews      Article[]        @relation("ArticleReviewer")
+  comments     ReviewComment[]
+  auditRuns    AuditRun[]
+  versions     ArticleVersion[]
+}
+
+model Template {
+  id               String    @id @default(cuid())
+  slug             String    @unique
+  name             String
+  clientName       String
+  targetAudience   String
+  mainKeyword      String
+  targetH1         String
+  instructionsMd   String
+  validationConfig Json
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  articles         Article[]
+}
+
+model Article {
+  id                String           @id @default(cuid())
+  templateId        String
+  authorId          String
+  reviewerId        String?
+  title             String
+  mainKeyword       String
+  searchIntentNotes String
+  clientAngleNotes  String
+  bodyHtml          String
+  bodyText          String
+  status            ArticleStatus    @default(DRAFT)
+  aiProbability     Float?
+  aiConfidence      Float?
+  aiLabel           String?
+  aiRaw             Json?
+  lastAudit         Json?
+  submittedAt       DateTime?
+  reviewedAt        DateTime?
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+  author            User             @relation("ArticleAuthor", fields: [authorId], references: [id])
+  reviewer          User?            @relation("ArticleReviewer", fields: [reviewerId], references: [id])
+  template          Template         @relation(fields: [templateId], references: [id])
+  comments          ReviewComment[]
+  versions          ArticleVersion[]
+  auditRuns         AuditRun[]
+}
+
+model ReviewComment {
+  id        String   @id @default(cuid())
+  articleId String
+  authorId  String
+  body      String
+  createdAt DateTime @default(now())
+  article   Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  author    User     @relation(fields: [authorId], references: [id])
+}
+
+model ArticleVersion {
+  id            String   @id @default(cuid())
+  articleId     String
+  createdById   String
+  source        AuditRunSource
+  titleSnapshot String
+  htmlSnapshot  String
+  textSnapshot  String
+  auditSnapshot Json?
+  aiProbability Float?
+  createdAt     DateTime @default(now())
+  article       Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  createdBy     User     @relation(fields: [createdById], references: [id])
+}
+
+model AuditRun {
+  id             String         @id @default(cuid())
+  articleId      String
+  triggeredById  String?
+  source         AuditRunSource
+  complianceRate Int
+  report         Json
+  aiProbability  Float?
+  createdAt      DateTime       @default(now())
+  article        Article        @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  triggeredBy    User?          @relation(fields: [triggeredById], references: [id])
+}
+
+model ProviderApiKey {
+  id           String       @id @default(cuid())
+  provider     ProviderName @unique
+  encryptedKey String
+  last4        String
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+}
+
+model PlatformSetting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  valueJson Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

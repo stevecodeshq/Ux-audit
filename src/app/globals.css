@@ -1,0 +1,80 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  --bg: #f4efe6;
+  --surface: rgba(255, 255, 255, 0.76);
+  --surface-strong: rgba(255, 255, 255, 0.9);
+  --ink: #111827;
+  --muted: #546274;
+  --line: rgba(31, 41, 55, 0.12);
+  --accent: #d55224;
+  --accent-soft: rgba(213, 82, 36, 0.13);
+  --teal: #0e7c86;
+  --teal-soft: rgba(14, 124, 134, 0.12);
+  --success: #1c7c54;
+  --success-soft: rgba(28, 124, 84, 0.14);
+  --warning: #a16207;
+  --warning-soft: rgba(161, 98, 7, 0.12);
+  --danger: #be123c;
+  --danger-soft: rgba(190, 18, 60, 0.12);
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  background:
+    radial-gradient(circle at top left, rgba(14, 124, 134, 0.17), transparent 32%),
+    radial-gradient(circle at top right, rgba(213, 82, 36, 0.16), transparent 28%),
+    linear-gradient(180deg, #f8f4ed 0%, #f2ede4 50%, #ebe6dd 100%);
+  color: var(--ink);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.prose-content {
+  @apply text-[15px] leading-8 text-slate-700;
+}
+
+.prose-content h1,
+.prose-content h2,
+.prose-content h3,
+.prose-content h4 {
+  @apply font-display text-slate-950;
+}
+
+.prose-content h1 {
+  @apply text-3xl;
+}
+
+.prose-content h2 {
+  @apply mt-8 text-2xl;
+}
+
+.prose-content h3 {
+  @apply mt-6 text-xl;
+}
+
+.prose-content p,
+.prose-content ul,
+.prose-content ol,
+.prose-content blockquote {
+  @apply my-4;
+}
+
+.prose-content ul,
+.prose-content ol {
+  @apply pl-6;
+}
+
+.prose-content a {
+  @apply text-teal-700 underline decoration-teal-300 underline-offset-4;
+}
